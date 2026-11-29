@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3
+
+- Updated the app's building blocks (Tauri, its plugins, Vite) to their latest fixes. Nothing you'll notice changes.
+- Includes the 0.4.2 fix: the macOS app is signed as a whole, so a download no longer says it is "damaged".
+
 ## 0.4.2
 
 - macOS: the app is now signed as a whole, so a downloaded copy no longer says it is "damaged". It still asks for "Open Anyway" once, because it isn't notarized.
