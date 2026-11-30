@@ -288,10 +288,14 @@ export function bindEvents(): void {
     if (e.target === els.statsView) hideStats();
   });
 
-  // Pick up edits made outside the app when the window comes back.
+  // Pick up edits made outside the app: when the window comes back, and every few seconds while it is on screen.
+  // The timer is for the case the focus listener can't catch: another program (an assistant, a sync tool) edits the
+  // note you have open while this window stays focused. Without it your next keystroke saves your older text over
+  // theirs. A scan that finds nothing new is cheap: files whose modified time hasn't moved aren't read again.
   let reloading = false;
   let lastReload = 0;
-  window.addEventListener("focus", async () => {
+  const RELOAD_EVERY_MS = 3000;
+  const reloadFromDisk = async (quiet: boolean) => {
     if (reloading || Date.now() - lastReload < 1500) return;
     reloading = true;
     lastReload = Date.now();
@@ -309,11 +313,16 @@ export function bindEvents(): void {
       }
       renderAll();
     } catch (e) {
-      toast(`couldn't read notes folder: ${e}`);
+      // the timer would repeat this every few seconds, so only a focus-triggered reload says so
+      if (!quiet) toast(`couldn't read notes folder: ${e}`);
     } finally {
       reloading = false;
     }
-  });
+  };
+  window.addEventListener("focus", () => void reloadFromDisk(false));
+  setInterval(() => {
+    if (document.visibilityState === "visible") void reloadFromDisk(true);
+  }, RELOAD_EVERY_MS);
 
   const flushNow = () => {
     void app.vault.flush();
