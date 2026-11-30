@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A note you have open now updates by itself, within a few seconds, when another program changes the file (an AI assistant, a sync tool), even while the window stays in front. Before, it only refreshed when you switched back to the window, so your next keystroke could save your older text over the change. If you were typing at the same moment, your text wins and the other version is kept in version history.
+
 ## 0.4.3
 
 - Updated the app's building blocks (Tauri, its plugins, Vite) to their latest fixes. Nothing you'll notice changes.

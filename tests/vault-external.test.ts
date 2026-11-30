@@ -308,3 +308,34 @@ describe("huge folders", () => {
     expect(v.notes.map((n) => n.path)).toEqual(["a.md"]);
   });
 });
+
+describe("reloading often while the window stays focused", () => {
+  it("shows a change made by another program to a note you have open and haven't touched", async () => {
+    const { be, v } = await open({ "a.md": "a\noriginal" });
+    const n = v.notes[0];
+    be.put("a.md", "a\nedited by an assistant");
+    expect(await v.reload(n.id)).toBe(true);
+    expect(v.notes[0].body).toBe("a\nedited by an assistant");
+  });
+
+  it("does nothing, and writes nothing, when repeated reloads find no change", async () => {
+    const { be, v } = await open({ "a.md": "a\noriginal" });
+    const n = v.notes[0];
+    for (let i = 0; i < 5; i++) expect(await v.reload(n.id)).toBe(false);
+    expect(be.files.get("a.md")?.body).toBe("a\noriginal");
+    expect(versions(be, "a.md")).toEqual([]);
+  });
+
+  it("keeps what you are typing when the file also changes, and keeps the other version in history", async () => {
+    const { be, v } = await open({ "a.md": "a\noriginal" });
+    const n = v.notes[0];
+    v.setBody(n, "a\nmy typing so far");
+    be.put("a.md", "a\nassistant rewrote this");
+    await v.reload(n.id);
+    await v.reload(n.id); // the next timer tick
+    await v.flush();
+    expect(v.notes[0].body).toBe("a\nmy typing so far");
+    expect(be.files.get("a.md")?.body).toBe("a\nmy typing so far");
+    expect(versions(be, "a.md")).toContain("a\nassistant rewrote this");
+  });
+});
